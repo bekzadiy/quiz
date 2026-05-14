@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#00195A">
+<title>AloqaBank Quiz · Pul boshqarish san'ati · GMW 2026</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
+    background: #F2F4F8;
+    color: #00195A;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    max-width: 720px;
+    margin: 0 auto;
+    background: #FFFFFF;
+    min-height: 100vh;
+    box-shadow: 0 0 60px rgba(0, 25, 90, 0.08);
+  }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ---------- START SCREEN ---------- */
+  .start {
+    background: linear-gradient(135deg, #00195A 0%, #0066CC 55%, #1A99FF 100%);
+    color: white;
+    padding: 56px 28px 48px;
+    text-align: center;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .start::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(255,255,255,0.15), transparent 70%);
+    pointer-events: none;
+  }
+  .logo-top { width: 200px; margin-bottom: 40px; position: relative; z-index: 1; }
+  .gmw-badge {
+    background: rgba(255, 255, 255, 0.15);
+    padding: 6px 18px;
+    border-radius: 100px;
+    font-size: 11px;
+    letter-spacing: 3px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    backdrop-filter: blur(10px);
+    position: relative; z-index: 1;
+  }
+  .hero-title {
+    font-size: clamp(38px, 9vw, 60px);
+    font-weight: 900;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin-bottom: 6px;
+    position: relative; z-index: 1;
+  }
+  .hero-title.italic {
+    font-style: italic;
+    color: #BFE5FF;
+    margin-bottom: 28px;
+  }
+  .hero-meta {
+    font-size: 16px;
+    opacity: 0.85;
+    margin-bottom: 8px;
+    max-width: 460px;
+    position: relative; z-index: 1;
+  }
+  .hero-slogan {
+    font-size: 13px;
+    opacity: 0.6;
+    margin-bottom: 36px;
+    font-style: italic;
+    position: relative; z-index: 1;
+  }
+  .btn-primary {
+    background: #FFFFFF;
+    color: #00195A;
+    border: none;
+    padding: 18px 56px;
+    font-size: 17px;
+    font-weight: 700;
+    border-radius: 100px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    position: relative; z-index: 1;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2); }
+  .btn-primary:active { transform: translateY(0); }
+  .topics {
+    margin-top: 44px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 480px;
+    position: relative; z-index: 1;
+  }
+  .topic {
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.12);
+    padding: 6px 14px;
+    border-radius: 100px;
+    backdrop-filter: blur(10px);
+  }
+
+  /* ---------- QUIZ SCREEN ---------- */
+  .quiz-header {
+    background: #00195A;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .quiz-header .brand { display: flex; align-items: center; gap: 10px; }
+  .quiz-header svg { height: 22px; width: auto; }
+  .quiz-header .brand-name { font-weight: 800; font-size: 15px; }
+  .quiz-header .counter { font-size: 13px; opacity: 0.8; font-variant-numeric: tabular-nums; }
+  .progress-track { height: 6px; background: #E6F1FB; }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1A99FF, #00B4FF);
+    width: 0%;
+    transition: width 0.4s cubic-bezier(.4,.0,.2,1);
+  }
+  .quiz-body { padding: 32px 28px 28px; }
+  .category {
+    font-size: 11px;
+    letter-spacing: 3px;
+    font-weight: 700;
+    color: #1A99FF;
+    margin-bottom: 14px;
+  }
+  .question {
+    font-size: clamp(20px, 4.5vw, 26px);
+    font-weight: 800;
+    color: #00195A;
+    line-height: 1.3;
+    letter-spacing: -0.5px;
+    margin-bottom: 28px;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    text-align: left;
+    padding: 16px 18px;
+    border: 2px solid #E6E9EF;
+    background: white;
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 15px;
+    color: #00195A;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.2s;
+    font-family: inherit;
+    width: 100%;
+    line-height: 1.4;
+  }
+  .option:hover:not(.locked) { border-color: #1A99FF; background: #F0F8FF; transform: translateX(2px); }
+  .option-letter {
+    width: 34px; height: 34px; min-width: 34px;
+    border-radius: 50%;
+    background: #F2F4F8;
+    color: #5A6378;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+  .option.correct { border-color: #10B981; background: #ECFDF5; }
+  .option.correct .option-letter { background: #10B981; color: white; }
+  .option.wrong { border-color: #EF4444; background: #FEF2F2; }
+  .option.wrong .option-letter { background: #EF4444; color: white; }
+  .option.dimmed { opacity: 0.45; }
+  .option.locked { cursor: default; }
+
+  .feedback {
+    margin-top: 20px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    display: none;
+    animation: slideUp 0.3s ease-out;
+  }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .feedback.show { display: block; }
+  .feedback.right { background: #ECFDF5; border: 1px solid #10B981; }
+  .feedback.wrong { background: #FEF2F2; border: 1px solid #EF4444; }
+  .feedback-title { font-weight: 800; margin-bottom: 6px; font-size: 14px; }
+  .feedback.right .feedback-title { color: #10B981; }
+  .feedback.wrong .feedback-title { color: #EF4444; }
+  .feedback-text { font-size: 13px; color: #00195A; line-height: 1.55; }
+
+  .quiz-footer {
+    margin-top: 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .score-display { font-size: 13px; color: #5A6378; }
+  .score-display strong { color: #1A99FF; font-weight: 800; }
+  .btn-next {
+    background: #1A99FF;
+    color: white;
+    border: none;
+    padding: 14px 34px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 100px;
+    cursor: pointer;
+    display: none;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(26, 153, 255, 0.3);
+  }
+  .btn-next:hover { background: #0088EE; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(26, 153, 255, 0.4); }
+  .btn-next.show { display: inline-block; }
+
+  /* ---------- RESULT SCREEN ---------- */
+  .result {
+    padding: 48px 28px;
+    text-align: center;
+    min-height: 100vh;
+  }
+  .result-logo { width: 160px; margin: 0 auto 28px; display: block; }
+  .result-emoji { font-size: 64px; margin-bottom: 8px; line-height: 1; }
+  .result-title {
+    font-size: 30px;
+    font-weight: 900;
+    color: #00195A;
+    margin-bottom: 8px;
+    letter-spacing: -1px;
+  }
+  .result-subtitle { font-size: 15px; color: #5A6378; margin-bottom: 32px; }
+  .score-card {
+    background: linear-gradient(135deg, #00195A, #0066CC);
+    color: white;
+    padding: 32px 24px;
+    border-radius: 20px;
+    max-width: 380px;
+    margin: 0 auto 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .score-card::before {
+    content: '';
+    position: absolute;
+    top: -50px; right: -50px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(255,255,255,0.15), transparent 70%);
+  }
+  .score-label {
+    font-size: 13px;
+    opacity: 0.7;
+    letter-spacing: 2px;
+    font-weight: 600;
+    position: relative;
+  }
+  .score-value {
+    font-size: 76px;
+    font-weight: 900;
+    margin: 8px 0;
+    letter-spacing: -3px;
+    line-height: 1;
+    position: relative;
+  }
+  .score-value span:last-child { font-size: 32px; opacity: 0.5; }
+  .score-percent { font-size: 22px; font-weight: 700; color: #BFE5FF; position: relative; }
+
+  .result-message {
+    max-width: 460px;
+    margin: 0 auto 32px;
+    padding: 20px;
+    background: #F2F4F8;
+    border-left: 4px solid #1A99FF;
+    border-radius: 0 12px 12px 0;
+    text-align: left;
+  }
+  .result-message-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1A99FF;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+  .result-message-text { font-size: 14px; color: #00195A; line-height: 1.6; }
+
+  .result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-secondary {
+    background: white;
+    color: #00195A;
+    border: 2px solid #00195A;
+    padding: 12px 26px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: #00195A; color: white; }
+  .btn-restart {
+    background: #1A99FF;
+    color: white;
+    border: none;
+    padding: 12px 26px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .btn-restart:hover { background: #0088EE; }
+  .footer-credit {
+    margin-top: 40px;
+    font-size: 11px;
+    color: #888;
+    letter-spacing: 2px;
+  }
+
+  /* ---------- REVIEW SCREEN ---------- */
+  .review { padding: 32px 24px; min-height: 100vh; }
+  .review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .review-title {
+    font-size: 22px;
+    font-weight: 900;
+    color: #00195A;
+    letter-spacing: -0.5px;
+  }
+  .btn-back {
+    background: #F2F4F8;
+    color: #00195A;
+    border: none;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-back:hover { background: #E6E9EF; }
+  .review-list { display: flex; flex-direction: column; gap: 12px; }
+  .review-card {
+    background: white;
+    border: 1px solid #E6E9EF;
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .review-card.right { border-left: 4px solid #10B981; }
+  .review-card.wrong { border-left: 4px solid #EF4444; }
+  .review-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    gap: 12px;
+  }
+  .review-q { font-weight: 700; color: #00195A; font-size: 14px; line-height: 1.4; flex: 1; }
+  .review-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 100px;
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+  }
+  .review-badge.right { background: #ECFDF5; color: #10B981; }
+  .review-badge.wrong { background: #FEF2F2; color: #EF4444; }
+  .review-given, .review-correct {
+    font-size: 12px;
+    color: #5A6378;
+    margin-bottom: 4px;
+  }
+  .review-given span { color: #EF4444; }
+  .review-correct span { color: #10B981; font-weight: 600; }
+  .review-explain {
+    font-size: 12px;
+    color: #00195A;
+    background: #F2F4F8;
+    padding: 10px 12px;
+    border-radius: 8px;
+    line-height: 1.5;
+    margin-top: 8px;
+  }
+
+  /* mobile tweaks */
+  @media (max-width: 480px) {
+    .quiz-body { padding: 24px 18px 20px; }
+    .start { padding: 40px 20px; }
+    .result { padding: 36px 20px; }
+    .option { padding: 14px 14px; font-size: 14px; }
+    .option-letter { width: 30px; height: 30px; min-width: 30px; font-size: 13px; }
+    .topic { font-size: 11px; padding: 5px 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ START SCREEN ============ -->
+  <section class="screen active" id="screen-start">
+    <div class="start">
+      <!-- White brand logo -->
+      <svg class="logo-top" viewBox="0 0 275.47 45.04" xmlns="http://www.w3.org/2000/svg">
+        <g fill="#FFFFFF">
+          <path d="M72.53,29.22h-12.6l-2.22,7.1h-6.01l9.94-30.51h9.37l9.98,30.51h-6.23l-2.22-7.1ZM71.05,24.55l-4.79-15.43-4.84,15.43h9.63Z"/>
+          <rect x="83.77" y="4.24" width="5.84" height="32.08"/>
+          <path d="M105.17,12.96c7.15,0,11.72,4.53,11.72,11.94s-4.58,11.94-11.72,11.94-11.72-4.53-11.72-11.94,4.58-11.94,11.72-11.94M105.17,32.31c3.7,0,5.97-3.05,5.97-7.41s-2.27-7.41-5.97-7.41-5.93,3.05-5.93,7.41,2.27,7.41,5.93,7.41"/>
+          <path d="M129.45,12.96c3.18,0,6.1,1.57,7.71,4.71v-4.18h5.4v31.56h-5.84v-12.34c-1.66,2.75-4.36,4.14-7.32,4.14-5.58,0-9.76-4.4-9.76-11.94s4.18-11.94,9.81-11.94M131.24,32.31c3.57,0,5.75-3.01,5.75-7.41s-2.18-7.41-5.75-7.41-5.8,3.01-5.8,7.41,2.18,7.41,5.8,7.41"/>
+          <path d="M156.08,22.86l5.97-.61v-1.13c0-2.35-1.35-4.01-4.4-4.01-2.48,0-4.4,1.09-4.58,3.44h-5.32c.17-5.67,4.75-7.58,9.89-7.58,6.45,0,10.24,3.05,10.24,9.37v13.99h-5.45v-4.14c-1.48,2.88-4.32,4.66-8.33,4.66-5.14,0-7.63-2.92-7.63-6.76,0-4.58,3.66-6.67,9.59-7.23M156,32.79c3.66,0,6.06-2.66,6.06-5.97v-1l-5.23.52c-2.83.26-4.53,1.35-4.53,3.44,0,1.74,1.18,3.01,3.7,3.01"/>
+          <path d="M198.49,28.17c0,5.53-5.06,8.15-11.25,8.15h-13.9V5.81h13.6c5.84,0,10.64,2.14,10.64,7.67,0,4.4-3.01,6.8-9.02,7.15,5.54.31,9.94,2.44,9.94,7.54M179.45,18.54h6.97c3.36,0,5.06-1.61,5.06-4.05s-1.7-3.92-5.14-3.92h-6.89v7.98ZM192.39,27.34c0-2.57-1.7-4.27-5.4-4.27h-7.54v8.5h7.23c3.92,0,5.71-1.61,5.71-4.23"/>
+          <path d="M210.79,22.86l5.97-.61v-1.13c0-2.35-1.35-4.01-4.4-4.01-2.48,0-4.4,1.09-4.58,3.44h-5.32c.17-5.67,4.75-7.58,9.89-7.58,6.45,0,10.24,3.05,10.24,9.37v13.99h-5.45v-4.14c-1.48,2.88-4.32,4.66-8.33,4.66-5.14,0-7.63-2.92-7.63-6.76,0-4.58,3.66-6.67,9.59-7.23M210.7,32.79c3.66,0,6.06-2.66,6.06-5.97v-1l-5.23.52c-2.83.26-4.53,1.35-4.53,3.44,0,1.74,1.18,3.01,3.7,3.01"/>
+          <path d="M227.3,13.48h5.45v4.01c1.48-2.96,4.27-4.53,7.98-4.53,5.23,0,7.89,3.09,7.89,8.8v14.56h-5.8v-12.77c0-3.7-1.18-5.8-4.36-5.8-3.53,0-5.32,2.62-5.32,6.54v12.03h-5.84V13.48Z"/>
+          <polygon points="268.28 36.32 261.26 27.08 259.17 27.08 259.17 36.32 253.33 36.32 253.33 4.24 259.17 4.24 259.17 22.55 261.3 22.55 267.93 13.48 274.81 13.48 265.44 24.34 275.47 36.32 268.28 36.32"/>
+          <polygon points="18.16 9.26 0 19.43 0 36.32 36.32 36.32 36.32 19.43 18.16 9.26"/>
+          <polygon points="18.16 5.27 36.32 15.44 36.32 0 0 0 0 15.44 18.16 5.27"/>
+        </g>
+      </svg>
+
+      <div class="gmw-badge">GLOBAL MONEY WEEK 2026</div>
+      <h1 class="hero-title">Pul boshqarish</h1>
+      <h1 class="hero-title italic">san'ati</h1>
+      <p class="hero-meta">15 ta savol  ·  10 daqiqa  ·  o'zingizni sinab ko'ring</p>
+      <p class="hero-slogan">G'oyalarga hayot beramiz!</p>
+      <button class="btn-primary" id="btn-start">Boshlash  →</button>
+      <div class="topics">
+        <span class="topic">Shaxsiy moliya</span>
+        <span class="topic">Xavfsizlik</span>
+        <span class="topic">Kredit</span>
+        <span class="topic">Stress</span>
+        <span class="topic">Investitsiya</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ SCREEN ============ -->
+  <section class="screen" id="screen-quiz">
+    <div class="quiz-header">
+      <div class="brand">
+        <svg viewBox="0 0 36.32 36.32" xmlns="http://www.w3.org/2000/svg">
+          <polygon fill="#FFFFFF" points="18.16 9.26 0 19.43 0 36.32 36.32 36.32 36.32 19.43 18.16 9.26"/>
+          <polygon fill="#FFFFFF" points="18.16 5.27 36.32 15.44 36.32 0 0 0 0 15.44 18.16 5.27"/>
+        </svg>
+        <span class="brand-name">AloqaBank Quiz</span>
+      </div>
+      <div class="counter" id="counter">Savol 1 / 15</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+    <div class="quiz-body">
+      <div class="category" id="category">KIRISH</div>
+      <h2 class="question" id="question">—</h2>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback">
+        <div class="feedback-title" id="feedback-title"></div>
+        <div class="feedback-text" id="feedback-text"></div>
+      </div>
+      <div class="quiz-footer">
+        <div class="score-display" id="score-display">Hozircha: <strong>0</strong> / 0</div>
+        <button class="btn-next" id="btn-next">Keyingisi  →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULT SCREEN ============ -->
+  <section class="screen" id="screen-result">
+    <div class="result">
+      <svg class="result-logo" viewBox="0 0 275.47 45.04" xmlns="http://www.w3.org/2000/svg">
+        <g>
+          <path fill="#00195A" d="M72.53,29.22h-12.6l-2.22,7.1h-6.01l9.94-30.51h9.37l9.98,30.51h-6.23l-2.22-7.1ZM71.05,24.55l-4.79-15.43-4.84,15.43h9.63Z"/>
+          <rect fill="#00195A" x="83.77" y="4.24" width="5.84" height="32.08"/>
+          <path fill="#00195A" d="M105.17,12.96c7.15,0,11.72,4.53,11.72,11.94s-4.58,11.94-11.72,11.94-11.72-4.53-11.72-11.94,4.58-11.94,11.72-11.94M105.17,32.31c3.7,0,5.97-3.05,5.97-7.41s-2.27-7.41-5.97-7.41-5.93,3.05-5.93,7.41,2.27,7.41,5.93,7.41"/>
+          <path fill="#00195A" d="M129.45,12.96c3.18,0,6.1,1.57,7.71,4.71v-4.18h5.4v31.56h-5.84v-12.34c-1.66,2.75-4.36,4.14-7.32,4.14-5.58,0-9.76-4.4-9.76-11.94s4.18-11.94,9.81-11.94M131.24,32.31c3.57,0,5.75-3.01,5.75-7.41s-2.18-7.41-5.75-7.41-5.8,3.01-5.8,7.41,2.18,7.41,5.8,7.41"/>
+          <path fill="#00195A" d="M156.08,22.86l5.97-.61v-1.13c0-2.35-1.35-4.01-4.4-4.01-2.48,0-4.4,1.09-4.58,3.44h-5.32c.17-5.67,4.75-7.58,9.89-7.58,6.45,0,10.24,3.05,10.24,9.37v13.99h-5.45v-4.14c-1.48,2.88-4.32,4.66-8.33,4.66-5.14,0-7.63-2.92-7.63-6.76,0-4.58,3.66-6.67,9.59-7.23M156,32.79c3.66,0,6.06-2.66,6.06-5.97v-1l-5.23.52c-2.83.26-4.53,1.35-4.53,3.44,0,1.74,1.18,3.01,3.7,3.01"/>
+          <path fill="#1A99FF" d="M198.49,28.17c0,5.53-5.06,8.15-11.25,8.15h-13.9V5.81h13.6c5.84,0,10.64,2.14,10.64,7.67,0,4.4-3.01,6.8-9.02,7.15,5.54.31,9.94,2.44,9.94,7.54M179.45,18.54h6.97c3.36,0,5.06-1.61,5.06-4.05s-1.7-3.92-5.14-3.92h-6.89v7.98ZM192.39,27.34c0-2.57-1.7-4.27-5.4-4.27h-7.54v8.5h7.23c3.92,0,5.71-1.61,5.71-4.23"/>
+          <path fill="#1A99FF" d="M210.79,22.86l5.97-.61v-1.13c0-2.35-1.35-4.01-4.4-4.01-2.48,0-4.4,1.09-4.58,3.44h-5.32c.17-5.67,4.75-7.58,9.89-7.58,6.45,0,10.24,3.05,10.24,9.37v13.99h-5.45v-4.14c-1.48,2.88-4.32,4.66-8.33,4.66-5.14,0-7.63-2.92-7.63-6.76,0-4.58,3.66-6.67,9.59-7.23M210.7,32.79c3.66,0,6.06-2.66,6.06-5.97v-1l-5.23.52c-2.83.26-4.53,1.35-4.53,3.44,0,1.74,1.18,3.01,3.7,3.01"/>
+          <path fill="#1A99FF" d="M227.3,13.48h5.45v4.01c1.48-2.96,4.27-4.53,7.98-4.53,5.23,0,7.89,3.09,7.89,8.8v14.56h-5.8v-12.77c0-3.7-1.18-5.8-4.36-5.8-3.53,0-5.32,2.62-5.32,6.54v12.03h-5.84V13.48Z"/>
+          <polygon fill="#1A99FF" points="268.28 36.32 261.26 27.08 259.17 27.08 259.17 36.32 253.33 36.32 253.33 4.24 259.17 4.24 259.17 22.55 261.3 22.55 267.93 13.48 274.81 13.48 265.44 24.34 275.47 36.32 268.28 36.32"/>
+          <polygon fill="#1A99FF" points="18.16 9.26 0 19.43 0 36.32 36.32 36.32 36.32 19.43 18.16 9.26"/>
+          <polygon fill="#1A99FF" points="18.16 5.27 36.32 15.44 36.32 0 0 0 0 15.44 18.16 5.27"/>
+        </g>
+      </svg>
+
+      <div class="result-emoji" id="result-emoji">🎉</div>
+      <h2 class="result-title" id="result-title">Tabriklayman!</h2>
+      <p class="result-subtitle" id="result-subtitle">Quiz tugadi</p>
+
+      <div class="score-card">
+        <div class="score-label">SIZNING NATIJANGIZ</div>
+        <div class="score-value"><span id="final-score">0</span><span>/15</span></div>
+        <div class="score-percent" id="result-percent">0%</div>
+      </div>
+
+      <div class="result-message">
+        <div class="result-message-label">XULOSA</div>
+        <div class="result-message-text" id="result-text"></div>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn-secondary" id="btn-review">Javoblarni ko'rish</button>
+        <button class="btn-restart" id="btn-restart">Qaytadan boshlash  ↺</button>
+      </div>
+
+      <p class="footer-credit">GLOBAL MONEY WEEK 2026  ·  ALOQABANK</p>
+    </div>
+  </section>
+
+  <!-- ============ REVIEW SCREEN ============ -->
+  <section class="screen" id="screen-review">
+    <div class="review">
+      <div class="review-header">
+        <div class="review-title">Javoblar tahlili</div>
+        <button class="btn-back" id="btn-back">← Natijaga</button>
+      </div>
+      <div class="review-list" id="review-list"></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  const QUESTIONS = [
+    {cat:"PUL PSIXOLOGIYASI",q:"\"Oxirgi 2 ta qoldi!\" yozuvi sizga nimani ko'rsatadi?",o:["Haqiqatan ham mahsulot tugab qolgan","Sun'iy shoshilinchlik — sotuvchining hiylasi","Mahsulot juda mashhur","Sotib olishga arziydi"],a:1,e:"Bu psixologik hiyla. \"Sun'iy taqchillik\" — mijozni o'ylashga vaqt bermay, tez qaror qabul qilishga majburlaydi."},
+    {cat:"PUL PSIXOLOGIYASI",q:"60/20/20 qoidasi nimani anglatadi?",o:["60% tejash, 20% sarflash, 20% investitsiya","60% sarflash, 20% tejash, 20% investitsiya","60% investitsiya, 20% sarflash, 20% qarz","60% qarz, 20% sarflash, 20% tejash"],a:1,e:"Daromadning 60% zaruriy xarajatlarga, 20% zaxiraga, 20% investitsiyaga ajratilishi kerak."},
+    {cat:"PUL PSIXOLOGIYASI",q:"Karta bilan to'lashning xavfi nimada?",o:["Pul tezroq tugaydi","Bank ko'p foiz oladi","Sarflashda \"og'riq\" hissi yo'q, nazorat kamayadi","Karta tez buziladi"],a:2,e:"Naqd pulni berishda \"og'riq\" hissi paydo bo'ladi, karta bilan esa bu hissiyot yo'q — shuning uchun ko'proq sarflanadi."},
+    {cat:"XAVFSIZLIK",q:"Telegramda \"Admin\" sizdan SMS-kod so'radi. Nima qilasiz?",o:["Beraman, chunki rasmiy bo'lsa kerak","Avval tekshiraman, keyin beraman","HECH QACHON bermayman — bu firibgarlik","Faqat raqamning bir qismini beraman"],a:2,e:"Hech bir bank, kompaniya yoki rasmiy tashkilot SMS-kod so'ramaydi. Bu 100% firibgarlikning belgisi."},
+    {cat:"XAVFSIZLIK",q:"MLM kompaniyalarining asosiy belgisi qaysi?",o:["Yuqori sifatli mahsulot sotadi","\"Do'stlarni taklif qil, boyib ket\" prinsipi","Davlatda ro'yxatdan o'tgan","Mahsulotni do'konda sotadi"],a:1,e:"MLM (piramida) asosan yangi a'zolar topishga asoslangan. Mahsulot — bu shunchaki niqob, asosiy daromad yangilarni jalb qilishdan keladi."},
+    {cat:"XAVFSIZLIK",q:"\"Uydan ishlash, oyiga 5 mln so'm, oldindan to'lov 200 ming\" — bu nima?",o:["Ajoyib imkoniyat","Yangi biznes modeli","Firibgarlik — oldindan to'lov so'ralsa, bu aniq aldov","Davlat dasturi"],a:2,e:"Haqiqiy ishga olish uchun hech qachon oldindan to'lov so'ralmaydi. Bu — klassik firibgarlik sxemasi."},
+    {cat:"XAVFSIZLIK",q:"Onlayn to'lov xavfsizligi uchun eng muhim narsa?",o:["Qimmat antivirus","2FA (ikki bosqichli himoya) yoqish","Faqat bitta karta ishlatish","Internetdan foydalanmaslik"],a:1,e:"2FA — eng samarali himoya. Hatto parol o'g'irlangan bo'lsa ham, ikkinchi bosqich (SMS yoki kod) hisobni himoya qiladi."},
+    {cat:"KREDIT",q:"Bir do'kon \"foizsiz muddatli to'lov\" taklif qilmoqda. Bu rost bo'lishi mumkinmi?",o:["Ha, mutlaqo bepul","Yo'q — komissiya va xizmat haqi orqali yashirilgan foiz mavjud","Faqat birinchi oyda","Faqat bank xodimlariga"],a:1,e:"Hech narsa bepul emas. \"Foizsiz\" yozuvi ostida har doim qo'shimcha to'lovlar — komissiya, sug'urta, xizmat haqi yashiringan bo'ladi."},
+    {cat:"KREDIT",q:"Mikroqarz (tez kredit) larning yillik foizi taxminan qancha?",o:["5–10%","18–28%","30–50%","80–180%"],a:3,e:"Mikroqarzlar eng qimmat kredit turi. Yillik foiz 80% dan 180% gacha yetishi mumkin — bu \"qarz qopqoni\"ga aylanadi."},
+    {cat:"KREDIT",q:"3 mln so'mlik telefonni 12 oyga 320 ming so'mdan olsangiz, jami qancha to'laysiz?",o:["3 000 000 so'm","3 200 000 so'm","3 840 000 so'm","4 500 000 so'm"],a:2,e:"320 000 × 12 = 3 840 000 so'm. Ortiqcha to'lov 840 000 so'm (~28% qo'shimcha) — bu yillik ~56% foizga teng!"},
+    {cat:"MOLIYAVIY STRESS",q:"Moliyaviy stressning birinchi belgisi qaysi?",o:["Ko'p ishlash","Qarzlar haqida tinmay o'ylash va uxlay olmaslik","Yangi narsalar sotib olish","Ko'p sayohat qilish"],a:1,e:"Moliyaviy tashvish — uyqu buzilishi, doimiy xavotir va qaror qabul qilishdan qochish bilan boshlanadi."},
+    {cat:"MOLIYAVIY STRESS",q:"Qarzlardan qutilishning eng samarali usuli?",o:["Eng katta qarzni birinchi to'lash","Eng kichik qarzni birinchi to'lash — muvaffaqiyat motivatsiya beradi","Hammasini bir vaqtda to'lash","Yangi qarz olib eskisini yopish"],a:1,e:"\"Snowball\" usuli: kichik qarzni yopish psixologik kuch beradi va keyingilarni yopishga motivatsiya yaratadi."},
+    {cat:"INVESTITSIYA",q:"Favqulodda fond (zaxira) qancha bo'lishi kerak?",o:["1 oylik xarajat","3–6 oylik xarajat","1 yillik daromad","Umuman shart emas"],a:1,e:"Favqulodda fond — ish yo'qotish, kasallik yoki kutilmagan xarajatlar uchun. 3–6 oylik xarajatga teng bo'lishi optimal."},
+    {cat:"INVESTITSIYA",q:"O'zbekistonda depozitning o'rtacha yillik foizi qancha?",o:["5–10%","15–22%","30–40%","50% dan yuqori"],a:1,e:"O'zbekistonda bank depozitlari yillik 15–22% foiz beradi. Bu — eng xavfsiz investitsiya turlaridan biri."},
+    {cat:"INVESTITSIYA",q:"Pul boshqarishda eng muhim qadam qaysi?",o:["Ko'p pul topish","Bugun bitta kichik qadam tashlash","Boy odamlardan maslahat olish","Kelajak haqida o'ylamaslik"],a:1,e:"Moliyaviy erkinlik — bitta katta qaror emas, balki har kunlik kichik qadamlar natijasidir. Bugun boshlang!"}
+  ];
+
+  let currentQ = 0, score = 0, answers = [], answered = false;
+  const $ = id => document.getElementById(id);
+
+  function show(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    $('screen-' + name).classList.add('active');
+    window.scrollTo({top: 0, behavior: 'instant'});
+  }
+
+  function renderQuestion() {
+    const q = QUESTIONS[currentQ];
+    answered = false;
+    $('category').textContent = q.cat;
+    $('question').textContent = q.q;
+    $('counter').textContent = `Savol ${currentQ + 1} / ${QUESTIONS.length}`;
+    $('progress-fill').style.width = `${(currentQ / QUESTIONS.length) * 100}%`;
+    $('score-display').innerHTML = `Hozircha: <strong>${score}</strong> / ${currentQ}`;
+    $('feedback').classList.remove('show', 'right', 'wrong');
+    $('btn-next').classList.remove('show');
+
+    const html = q.o.map((opt, i) => `
+      <button class="option" data-idx="${i}" type="button">
+        <span class="option-letter">${String.fromCharCode(65 + i)}</span>
+        <span>${opt}</span>
+      </button>
+    `).join('');
+    $('options').innerHTML = html;
+
+    document.querySelectorAll('.option').forEach(btn => {
+      btn.addEventListener('click', () => handleAnswer(parseInt(btn.dataset.idx)));
+    });
+  }
+
+  function handleAnswer(idx) {
+    if (answered) return;
+    answered = true;
+    const q = QUESTIONS[currentQ];
+    const correct = idx === q.a;
+    if (correct) score++;
+    answers.push({q: q.q, given: idx, correct: q.a, isRight: correct, options: q.o, explain: q.e});
+
+    document.querySelectorAll('.option').forEach((btn, i) => {
+      btn.classList.add('locked');
+      const letter = btn.querySelector('.option-letter');
+      if (i === q.a) {
+        btn.classList.add('correct');
+        letter.textContent = '✓';
+      } else if (i === idx && !correct) {
+        btn.classList.add('wrong');
+        letter.textContent = '✕';
+      } else {
+        btn.classList.add('dimmed');
+      }
+    });
+
+    const fb = $('feedback');
+    fb.classList.add('show', correct ? 'right' : 'wrong');
+    $('feedback-title').textContent = correct ? "✓ To'g'ri javob!" : "✕ Noto'g'ri";
+    $('feedback-text').textContent = q.e;
+
+    $('score-display').innerHTML = `Hozircha: <strong>${score}</strong> / ${currentQ + 1}`;
+    $('progress-fill').style.width = `${((currentQ + 1) / QUESTIONS.length) * 100}%`;
+    $('btn-next').classList.add('show');
+    $('btn-next').textContent = currentQ === QUESTIONS.length - 1 ? "Natijani ko'rish  →" : "Keyingisi  →";
+  }
+
+  function nextQuestion() {
+    if (currentQ < QUESTIONS.length - 1) {
+      currentQ++;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    const pct = Math.round((score / QUESTIONS.length) * 100);
+    $('final-score').textContent = score;
+    $('result-percent').textContent = `${pct}%`;
+
+    let title, sub, emoji, msg;
+    if (pct >= 80) {
+      title = "Ajoyib natija!"; sub = "Siz haqiqiy moliyaviy savodxonsiz"; emoji = "🏆";
+      msg = "Siz pul boshqarish asoslarini juda yaxshi bilasiz. Endi bu bilimlarni amalda qo'llang — investitsiya, tejash va xavfsizlik bo'yicha tizimli yondashuv yarating. Bilimlaringizni atrofingizdagilar bilan ham bo'lishing!";
+    } else if (pct >= 60) {
+      title = "Yaxshi natija!"; sub = "Asoslarni bilasiz, lekin yana o'rganish kerak"; emoji = "👍";
+      msg = "Sizda mustahkam asos bor, lekin ba'zi muhim mavzularni chuqurroq o'rganishingiz kerak. Ayniqsa kredit shartlari, MLM tuzoqlari va investitsiya turlariga e'tibor bering. Har kuni 10 daqiqa moliyaviy savodxonlik kitobini o'qing.";
+    } else if (pct >= 40) {
+      title = "O'rtacha natija"; sub = "Boshlang'ich bilim bor"; emoji = "📚";
+      msg = "Siz pul haqida ba'zi narsalarni bilasiz, lekin ko'p tuzoqlardan himoyalanish uchun qo'shimcha o'rganish zarur. Birinchi navbatda: xarajat hisobini yurita boshlang, 60/20/20 qoidasini sinab ko'ring va firibgarlik belgilarini o'rganing.";
+    } else {
+      title = "Boshlash kerak"; sub = "Hammasi bugundan boshlanadi"; emoji = "🌱";
+      msg = "Hozir natija past bo'lsa ham — bu yomon emas! Eng muhimi: siz hozir bu bilimlarni olishni boshladingiz. Bugundan boshlab har bir xarajatni yozib boring, SMS-kodni hech kimga bermang va kichik bo'lsa ham tejashni boshlang. 1 yildan keyin natijangiz tubdan o'zgaradi!";
+    }
+    $('result-title').textContent = title;
+    $('result-subtitle').textContent = sub;
+    $('result-emoji').textContent = emoji;
+    $('result-text').textContent = msg;
+    show('result');
+  }
+
+  function showReview() {
+    const html = answers.map((a, i) => `
+      <div class="review-card ${a.isRight ? 'right' : 'wrong'}">
+        <div class="review-top">
+          <div class="review-q">${i + 1}. ${a.q}</div>
+          <div class="review-badge ${a.isRight ? 'right' : 'wrong'}">${a.isRight ? "✓ TO'G'RI" : "✕ XATO"}</div>
+        </div>
+        ${!a.isRight ? `<div class="review-given">Sizning javob: <span>${a.options[a.given]}</span></div>` : ''}
+        <div class="review-correct">To'g'ri javob: <span>${a.options[a.correct]}</span></div>
+        <div class="review-explain">${a.explain}</div>
+      </div>
+    `).join('');
+    $('review-list').innerHTML = html;
+    show('review');
+  }
+
+  function restart() {
+    currentQ = 0; score = 0; answers = []; answered = false;
+    show('start');
+  }
+
+  $('btn-start').addEventListener('click', () => { renderQuestion(); show('quiz'); });
+  $('btn-next').addEventListener('click', nextQuestion);
+  $('btn-restart').addEventListener('click', restart);
+  $('btn-review').addEventListener('click', showReview);
+  $('btn-back').addEventListener('click', () => show('result'));
+})();
+</script>
+</body>
+</html>
